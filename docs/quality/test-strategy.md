@@ -1,0 +1,6 @@
+# Estratégia de qualidade
+CI em cada lote: Maven verify, testes unitários e integração com fixtures sintéticas; frontend build e testes quando existir. Sem modelo real obrigatório no runner e sem download pesado a cada commit. Mock do Model Port para testes determinísticos, nunca apresentar como avaliação da IA real. Testcontainers quando necessário. Sem dados reais, segredos ou deploy automático no CI externo.
+
+Avaliação local do modelo: conjunto versionado de perguntas, SQL de referência, resultados esperados, perguntas ambíguas, não respondíveis, ataques e solicitações fora de escopo. Medir precisão de resultado (não só sintaxe), taxa de esclarecimento, violações de segurança, latência p50/p95 e pico RAM. Comparar modelo/configuração e registrar hardware, dataset, versão, contexto, concorrência. Não declarar viabilidade institucional antes de medir. Critérios de segurança: nenhuma violação no conjunto testado; qualquer falha crítica bloqueia piloto. Metas de precisão e latência a acordar com usuários.
+
+Testes de UI: renderização de gráficos a partir de resultados, tabelas, estados vazios/erro, acessibilidade, SSE e exportação. Testes de isolamento e autorização em todas as fronteiras. Pipeline verde significa apenas que os checks definidos passaram.
