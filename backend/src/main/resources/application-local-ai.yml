@@ -13,3 +13,4 @@ spring:
         num-predict: 256
         temperature: 0.1
         think: false
+        format: json
