@@ -6,6 +6,7 @@ Protótipo de plataforma de BI conversacional para Moodle, com agentes de IA loc
 - [Escopo e requisitos](docs/product/requirements.md)
 - [Arquitetura](docs/architecture/overview.md)
 - [Versões](docs/architecture/versions.md)
+- [Catálogo sintético](docs/architecture/synthetic-catalog.md)
 - [Execução local](docs/development/local-setup.md)
 - [Segurança](docs/security/threat-model.md)
 - [Estratégia de testes](docs/quality/test-strategy.md)
@@ -14,6 +15,6 @@ Protótipo de plataforma de BI conversacional para Moodle, com agentes de IA loc
 - [Estado e continuidade](docs/continuity/current-state.md)
 
 ## Desenvolvimento
-Java 21, Spring Boot, Angular, PostgreSQL, Ollama, Spring AI (adaptador inicial implementado), Docker Compose. Meta inicial de 8 GB de RAM, sujeita a benchmark. Dados exclusivamente sintéticos; sem credenciais ou dados reais. Consulte o checkpoint para distinguir recursos implementados dos planejados. A fundação do backend pode ser executada com `cd backend && mvn spring-boot:run`. O teste local com Ollama é opcional e descrito no guia de execução. A interface, o agente de relatórios e a integração ao Moodle ainda não existem.
+Java 21, Spring Boot, Angular, PostgreSQL, Ollama, Spring AI (adaptador inicial implementado), Docker Compose. Meta inicial de 8 GB de RAM, sujeita a benchmark. Dados exclusivamente sintéticos; sem credenciais ou dados reais. Consulte o checkpoint para distinguir recursos implementados dos planejados. A fundação do backend pode ser executada com `cd backend && mvn spring-boot:run`. O teste local com Ollama é opcional e descrito no guia de execução. A primeira vertical de demonstração possui dashboard Angular, filtros, gráficos ECharts, catálogo sintético em memória e chatbot opcional conectado ao modelo local. Inicie o perfil `demo` para usar relatórios sem IA ou `demo,local-ai` com Ollama. A integração JDBC/Moodle, autenticação, persistência e exportações ainda não existem. Consulte o guia local; não exponha o perfil demo na rede.
 
 Não há autorização implícita para acesso a ambientes institucionais ou publicação de dados.

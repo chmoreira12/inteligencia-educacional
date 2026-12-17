@@ -6,3 +6,6 @@ Referências:
 - https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/
 - https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/
 - https://docs.spring.io/spring-ai/reference/2.0/api/chat/ollama-chat.html
+
+## Frontend
+Angular 21.2.0, TypeScript 5.9.3, Node.js 22 (>=22.12), RxJS 7.8.2, ECharts 6.0.0 e Vitest 4.0.18. O package-lock.json foi gerado pelo npm no CI e versionado; utilizar npm ci. Versões iniciais fixadas para reprodutibilidade, não alegação de serem as últimas ou de ausência de vulnerabilidades. Referência de compatibilidade: https://angular.dev/reference/versions.
