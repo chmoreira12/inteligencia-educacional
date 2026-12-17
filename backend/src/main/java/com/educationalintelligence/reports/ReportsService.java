@@ -24,18 +24,26 @@ public final class ReportsService {
         return new Summary(enrollments, completions, rate, result.source());
     }
 
-    public record ChatResponse(String status, String message, ReportData report) {}
+    public record ChatResponse(String status, String message, ReportData report, ReportPlanner.ChartKind chart) {}
 
     public ChatResponse chat(String prompt, ReportPlanner planner) {
-        if (!inference.tryAcquire()) return new ChatResponse("BUSY", "O agente está ocupado. Tente novamente.", null);
+        return chat(prompt, null, planner);
+    }
+
+    public ChatResponse chat(String prompt, ReportPlanner.Context context, ReportPlanner planner) {
+        if (!inference.tryAcquire()) return new ChatResponse("BUSY", "O agente está ocupado. Tente novamente.", null, null);
         try {
-            var plan = planner.plan(prompt);
+            var plan = planner.plan(prompt, context);
             if (plan.status() == ReportPlanner.Status.CLARIFY) {
-                return new ChatResponse("NEEDS_CLARIFICATION", "Especifique uma métrica, agrupamento ou filtro do catálogo disponível.", null);
+                return new ChatResponse("NEEDS_CLARIFICATION", "Especifique uma métrica, agrupamento ou filtro do catálogo disponível.", null, null);
             }
-            return new ChatResponse("SUCCEEDED", "Relatório calculado a partir da base sintética.", report(plan.query()));
+            var result = report(plan.query());
+            var chart = plan.chart() != null ? plan.chart() : context != null && context.previousChart() != null
+                    ? context.previousChart() : ReportPlanner.ChartKind.BAR;
+            if (result.unit().equals("%") && chart == ReportPlanner.ChartKind.PIE) chart = ReportPlanner.ChartKind.BAR;
+            return new ChatResponse("SUCCEEDED", "Relatório calculado a partir da base sintética.", result, chart);
         } catch (RuntimeException ex) {
-            return new ChatResponse("FAILED", "Não foi possível validar o plano ou consultar o modelo local. Nenhum relatório foi inventado.", null);
+            return new ChatResponse("FAILED", "Não foi possível validar o plano ou consultar o modelo local. Nenhum relatório foi inventado.", null, null);
         } finally {
             inference.release();
         }

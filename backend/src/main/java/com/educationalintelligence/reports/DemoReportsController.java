@@ -19,7 +19,7 @@ public final class DemoReportsController {
     public DemoReportsController(ObjectProvider<ModelPort> model) { this.model = model; }
 
     public record Catalog(List<String> courses, List<String> organizations, List<Integer> years, boolean modelAvailable, ReportsService.Summary summary) {}
-    public record ChatRequest(String prompt) {}
+    public record ChatRequest(String prompt, ReportPlanner.Context context) {}
 
     @GetMapping("/catalog")
     public Catalog catalog() {
@@ -38,6 +38,6 @@ public final class DemoReportsController {
         }
         var local = model.getIfAvailable();
         if (local == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Local model not configured");
-        return reports.chat(request.prompt(), new ReportPlanner(local));
+        return reports.chat(request.prompt(), request.context(), new ReportPlanner(local));
     }
 }
