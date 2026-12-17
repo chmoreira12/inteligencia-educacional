@@ -1,0 +1,52 @@
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">IE</span><div><strong>Inteligência Educacional</strong><small>Dados e análise educacional</small></div></div>
+  <span class="environment">Ambiente de demonstração</span>
+</header>
+<main class="shell">
+  <section class="intro"><div><p class="eyebrow">PLATAFORMA DE INTELIGÊNCIA</p><h1>Visão educacional</h1><p>Explore indicadores, gere relatórios e consulte o agente local.</p></div>
+    <span class="source">Dados exclusivamente fictícios</span></section>
+  @if (connectionError()) {
+    <section class="card alert" role="alert">Backend de demonstração indisponível. Inicie o perfil <code>demo</code> e tente novamente.
+      <button type="button" (click)="loadCatalog()">Reconectar</button>
+    </section>
+  }
+  <div class="workspace">
+    <section class="card reports" aria-labelledby="reports-title">
+      <div class="section-title"><div><p class="eyebrow">ANÁLISE</p><h2 id="reports-title">Relatórios personalizados</h2></div></div>
+      <form class="filters" (ngSubmit)="runReport()">
+        <label>Métrica<select name="metric" [(ngModel)]="metric"><option value="ENROLLMENTS">Matrículas</option><option value="COMPLETIONS">Conclusões</option><option value="COMPLETION_RATE">Taxa de conclusão</option></select></label>
+        <label>Agrupar por<select name="dimension" [(ngModel)]="dimension"><option value="YEAR">Ano</option><option value="COURSE">Curso</option><option value="ORGANIZATION">Unidade</option><option value="STATUS">Situação</option></select></label>
+        <label>Ano<select name="year" [(ngModel)]="year"><option [ngValue]="null">Todos</option>@for (item of catalog()?.years ?? []; track item) { <option [ngValue]="item">{{item}}</option> }</select></label>
+        <label>Curso<select name="course" [(ngModel)]="course"><option [ngValue]="null">Todos</option>@for (item of catalog()?.courses ?? []; track item) { <option [ngValue]="item">{{item}}</option> }</select></label>
+        <label>Unidade<select name="organization" [(ngModel)]="organization"><option [ngValue]="null">Todas</option>@for (item of catalog()?.organizations ?? []; track item) { <option [ngValue]="item">{{item}}</option> }</select></label>
+        <button class="primary" type="submit" [disabled]="busy() || !catalog()">Gerar relatório</button>
+      </form>
+      @if (notice()) { <p class="alert" role="alert">{{notice()}}</p> }
+      @if (report(); as data) {
+        <div class="result-heading"><div><p class="eyebrow">RESULTADO CALCULADO</p><h3>{{metrics[data.query.metric]}}</h3></div>
+          <label>Visualização<select [ngModel]="chart()" (ngModelChange)="chart.set($event)"><option value="bar">Barras</option><option value="line">Linhas</option><option value="pie" [disabled]="data.unit === '%'">Setores</option></select></label>
+        </div>
+        <app-report-chart [report]="data" [kind]="chart()" />
+        <div class="table-scroll"><table><thead><tr><th>Grupo</th><th>Valor</th><th>Matrículas</th><th>Conclusões</th></tr></thead><tbody>
+          @for (row of data.rows; track row.label) { <tr><td>{{row.label}}</td><td>{{row.value | number:'1.0-2'}} {{data.unit === '%' ? '%' : ''}}</td><td>{{row.enrollments}}</td><td>{{row.completions}}</td></tr> }
+        </tbody></table></div>
+        <p class="evidence">{{data.definition}}<br>{{data.source}}</p>
+      } @else { <div class="empty">Os gráficos e os dados calculados aparecerão aqui após uma consulta.</div> }
+    </section>
+    <section class="card assistant" aria-labelledby="assistant-title">
+      <div class="section-title"><div><p class="eyebrow">IA LOCAL</p><h2 id="assistant-title">Agente de relatórios</h2></div><span class="pill">{{catalog()?.modelAvailable ? 'Configurado' : 'Desativado'}}</span></div>
+      <p class="muted">Solicite relatórios com linguagem natural. Nesta fase, o catálogo contém matrículas, conclusões e agrupamentos por ano, curso, unidade ou situação.</p>
+      @if (!catalog()?.modelAvailable) { <p class="notice">Para ativar o chatbot, inicie o Ollama e o backend com os perfis <code>demo,local-ai</code>. O formulário de relatórios funciona sem IA.</p> }
+      <div class="conversation" aria-live="polite">
+        @if (!messages().length) { <div class="bubble agent">Exemplo: compare as matrículas por ano ou mostre a taxa de conclusão por curso em 2026.</div> }
+        @for (message of messages(); track $index) { <div class="bubble" [class.user]="message.role === 'user'" [class.agent]="message.role === 'agent'">{{message.text}}</div> }
+        @if (busy()) { <p role="status" class="muted">Processando solicitação…</p> }
+      </div>
+      <form (ngSubmit)="send()" class="chat-form"><label for="prompt">Sua solicitação</label>
+        <textarea id="prompt" name="prompt" [(ngModel)]="prompt" maxlength="1000" rows="3" placeholder="Ex.: matrículas por unidade em 2025"></textarea>
+        <button class="primary" type="submit" [disabled]="busy() || !prompt.trim() || !catalog()?.modelAvailable">Enviar solicitação</button>
+      </form>
+      <p class="evidence">Histórico visual desta sessão. O agente ainda não interpreta referências a mensagens anteriores.</p>
+    </section>
+  </div>
+</main>
