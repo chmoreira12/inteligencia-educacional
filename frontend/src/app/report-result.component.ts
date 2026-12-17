@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ChartKind, METRICS, ReportData } from './report.types';
 import { ReportChartComponent } from './report-chart.component';
@@ -14,6 +14,7 @@ export class ReportResultComponent {
   readonly kind = input.required<ChartKind>();
   readonly kindChange = output<ChartKind>();
   readonly metrics = METRICS;
+  readonly summary = computed(() => summarizeReport(this.report()));
   changeKind(value: string) {
     if (value === 'bar' || value === 'line' || (value === 'pie' && this.report().unit !== '%')) this.kindChange.emit(value);
   }
@@ -38,4 +39,13 @@ export function reportCsv(report: ReportData): string {
     ...report.rows.map(row => [row.label, row.value, report.unit, row.enrollments, row.completions])
   ];
   return rows.map(row => row.map(cell).join(';')).join('\r\n') + '\r\n';
+}
+
+export function summarizeReport(report: ReportData) {
+  const enrollments = report.rows.reduce((sum, row) => sum + row.enrollments, 0);
+  const completions = report.rows.reduce((sum, row) => sum + row.completions, 0);
+  const rate = enrollments ? completions / enrollments * 100 : null;
+  const ranked = [...report.rows].sort((a,b) => b.value - a.value);
+  const leaders = ranked.filter(row => row.value === ranked[0]?.value);
+  return { enrollments, completions, rate, leader: leaders.length === 1 && ranked.length > 1 ? leaders[0] : null };
 }

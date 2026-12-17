@@ -4,3 +4,5 @@ label { display:flex; flex-direction:column; gap:5px; color:#46596b; font-size:.
 .table-scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-size:.85rem; } th,td { padding:10px; text-align:left; border-bottom:1px solid #e4eaf0; white-space:nowrap; } th { color:#53677b; background:#f3f6fa; } .evidence { color:#63768a; font-size:.76rem; line-height:1.6; }
 footer { display:flex; justify-content:flex-end; } button { color:#0b7285; font-weight:650; }
 @media(max-width:550px) { .result { padding:12px; } }
+
+.indicators { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:20px 0 6px; } .indicators div { display:flex; flex-direction:column; gap:6px; padding:12px; background:#f3f6fa; border-radius:8px; } .indicators span { color:#53677b; font-size:.76rem; } .indicators strong { font-size:1.35rem; font-variant-numeric:tabular-nums; } .insight { color:#183b56; font-size:.9rem; line-height:1.6; } @media(max-width:550px) { .indicators { grid-template-columns:1fr; } }

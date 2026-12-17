@@ -5,10 +5,16 @@
     </select>
   </label></header>
   @if (report().rows.length) {
+    <div class="indicators" aria-label="Resumo dos resultados">
+      <div><span>Matrículas</span><strong>{{summary().enrollments | number:'1.0-0'}}</strong></div>
+      <div><span>Conclusões</span><strong>{{summary().completions | number:'1.0-0'}}</strong></div>
+      <div><span>Taxa de conclusão</span><strong>{{summary().rate === null ? '—' : ((summary().rate | number:'1.0-2') + '%')}}</strong></div>
+    </div>
     <app-report-chart [report]="report()" [kind]="kind()" />
     <div class="table-scroll"><table><thead><tr><th>Grupo</th><th>Valor</th><th>Matrículas</th><th>Conclusões</th></tr></thead><tbody>
       @for (row of report().rows; track row.label) { <tr><td>{{row.label}}</td><td>{{row.value | number:'1.0-2'}} {{report().unit === '%' ? '%' : ''}}</td><td>{{row.enrollments}}</td><td>{{row.completions}}</td></tr> }
     </tbody></table></div>
+    @if (summary().leader; as leader) { <p class="insight">O maior valor para a métrica selecionada é de <strong>{{leader.label}}</strong>: {{leader.value | number:'1.0-2'}} {{report().unit}}.</p> }
   } @else { <p>Nenhum registro encontrado para os filtros solicitados.</p> }
   <p class="evidence">Filtros: {{report().query.year ?? 'todos os anos'}} · {{report().query.course ?? 'todos os cursos'}} · {{report().query.organization ?? 'todas as unidades'}}<br>{{report().definition}}<br>{{report().source}}</p>
   <footer><button type="button" (click)="downloadCsv()">↓ Baixar CSV</button></footer>
