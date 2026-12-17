@@ -1,0 +1,15 @@
+spring:
+  ai:
+    model:
+      chat: ollama
+      embedding: none
+    ollama:
+      base-url: http://127.0.0.1:11434
+      init:
+        pull-model-strategy: never
+      chat:
+        model: qwen3:4b
+        num-ctx: 2048
+        num-predict: 256
+        temperature: 0.1
+        think: false

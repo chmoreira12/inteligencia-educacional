@@ -1,6 +1,13 @@
 spring:
   application:
     name: educational-intelligence
+  ai:
+    model:
+      chat: none
+      embedding: none
+    ollama:
+      init:
+        pull-model-strategy: never
 server:
   address: 127.0.0.1
   port: 8080
