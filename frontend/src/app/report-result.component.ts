@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { ChartKind, METRICS, ReportData } from './report.types';
+import { ChartKind, DIMENSIONS, METRICS, ReportData } from './report.types';
 import { ReportChartComponent } from './report-chart.component';
 
 @Component({
@@ -14,6 +14,7 @@ export class ReportResultComponent {
   readonly kind = input.required<ChartKind>();
   readonly kindChange = output<ChartKind>();
   readonly metrics = METRICS;
+  readonly dimensions = DIMENSIONS;
   readonly summary = computed(() => summarizeReport(this.report()));
   changeKind(value: string) {
     if (value === 'bar' || value === 'line' || (value === 'pie' && this.report().unit !== '%')) this.kindChange.emit(value);

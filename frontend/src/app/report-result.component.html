@@ -1,5 +1,5 @@
 <section class="result">
-  <header><div><span class="eyebrow">RESULTADO CALCULADO</span><h3>{{metrics[report().query.metric]}}</h3></div><label>Visualização
+  <header><div><span class="eyebrow">RESULTADO CALCULADO</span><h3>{{metrics[report().query.metric]}} por {{dimensions[report().query.groupBy]}}</h3></div><label>Visualização
     <select [value]="kind()" (change)="changeKind($any($event.target).value)">
       <option value="bar">Barras</option><option value="line">Linhas</option><option value="pie" [disabled]="report().unit === '%'">Setores</option>
     </select>
