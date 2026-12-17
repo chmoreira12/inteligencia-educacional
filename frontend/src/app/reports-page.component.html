@@ -1,0 +1,33 @@
+<main class="page">
+  <header class="page-heading"><div><a class="back" href="#/">← Central de agentes</a><h1>Agente de Relatórios</h1><p>Converse com os dados educacionais.</p></div><button class="secondary" type="button" (click)="newAnalysis()" [disabled]="busy()">＋ Nova análise</button></header>
+  @if (connectionError()) { <div class="notice" role="alert">Backend indisponível. Inicie o perfil <code>demo</code> e reconecte. <button type="button" (click)="loadCatalog()">Reconectar</button></div> }
+  @if (catalog() && !catalog()?.modelAvailable) { <div class="notice">IA local desativada. Inicie Ollama e o backend com <code>demo,local-ai</code>. Você pode visualizar um exemplo calculado sem IA. <button type="button" (click)="example()" [disabled]="busy()">Ver exemplo</button></div> }
+  <section class="conversation" aria-label="Histórico de análises">
+    @if (!turns().length) {
+      <div class="welcome"><div class="symbol" aria-hidden="true">IE</div><h2>Como posso ajudar?</h2><p>Solicite um relatório e refine a análise por meio da conversa.</p>
+        <div class="suggestions">
+          @for (suggestion of ['Compare as matrículas por ano', 'Taxa de conclusão por curso em 2026', 'Conclusões por unidade em 2025']; track suggestion) {
+            <button type="button" (click)="suggest(suggestion)">{{suggestion}} <span aria-hidden="true">↗</span></button>
+          }
+        </div>
+      </div>
+    }
+    @for (turn of turns(); track $index; let i = $index) {
+      <article class="turn" [class.user]="turn.role === 'user'">
+        <span class="author">{{turn.role === 'user' ? 'Você' : 'Agente de Relatórios'}}</span>
+        <p>{{turn.text}}</p>
+        @if (turn.report; as data) { <app-report-result [report]="data" [kind]="turn.chart ?? 'bar'" (kindChange)="changeChart(i,$event)" /> }
+      </article>
+    }
+    @if (busy()) { <p class="progress" role="status">Analisando a solicitação…</p> }
+    <div #end></div>
+  </section>
+  <div class="composer">
+    <form (ngSubmit)="send()">
+      <label for="prompt">Sua solicitação</label>
+      <textarea id="prompt" name="prompt" [(ngModel)]="prompt" maxlength="1000" rows="3" [placeholder]="latestReport() ? 'Acrescente informações, altere filtros ou peça outro gráfico…' : 'Que relatório você precisa?'"></textarea>
+      <div class="composer-actions"><small>{{catalog()?.modelAvailable ? 'IA local configurada' : 'IA local desativada'}} · Dados sintéticos</small><button type="submit" class="primary" [disabled]="busy() || !prompt.trim() || !catalog()?.modelAvailable">Enviar ↑</button></div>
+    </form>
+    <p class="footnote">A conversa e os relatórios ficam nesta sessão do navegador. Confira os resultados antes de utilizá-los.</p>
+  </div>
+</main>

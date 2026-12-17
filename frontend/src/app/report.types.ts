@@ -6,5 +6,6 @@ export interface ReportRow { label: string; value: number; enrollments: number; 
 export interface ReportData { query: ReportQuery; rows: ReportRow[]; unit: string; source: string; definition: string; }
 export interface Summary { enrollments: number; completions: number; completionRate: number; source: string; }
 export interface Catalog { courses: string[]; organizations: string[]; years: number[]; modelAvailable: boolean; summary: Summary; }
-export interface ChatResponse { status: string; message: string; report: ReportData | null; }
+export interface ChatResponse { status: string; message: string; report: ReportData | null; chart: 'BAR' | 'LINE' | 'PIE' | null; }
+export interface ChatContext { previousQuery: ReportQuery | null; previousPrompt: string | null; previousChart: 'BAR' | 'LINE' | 'PIE' | null; }
 export const METRICS: Record<Metric, string> = { ENROLLMENTS: 'Matrículas', COMPLETIONS: 'Conclusões', COMPLETION_RATE: 'Taxa de conclusão' };

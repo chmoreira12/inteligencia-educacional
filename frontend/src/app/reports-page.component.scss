@@ -1,0 +1,21 @@
+:host { display:block; }
+.page { max-width:950px; margin:auto; padding:22px 24px 0; display:flex; flex-direction:column; min-height:calc(100vh - 75px); }
+.page-heading { display:flex; justify-content:space-between; gap:16px; align-items:center; padding-bottom:18px; border-bottom:1px solid #dce5ee; }
+.back { color:#0b7285; font-size:.83rem; text-decoration:none; font-weight:650; }
+h1 { margin:8px 0 3px; font-size:1.65rem; letter-spacing:-.03em; } .page-heading p { margin:0; color:#607287; font-size:.88rem; }
+button { border-radius:8px; border:1px solid #cbd9e3; padding:10px 14px; background:#fff; color:#183b56; font-weight:600; } button:hover:not(:disabled) { border-color:#0b7285; }
+.conversation { flex:1; padding:24px 0 16px; display:flex; flex-direction:column; gap:20px; }
+.welcome { padding:35px 0; text-align:center; } .symbol { margin:auto; display:grid; place-items:center; width:54px; height:54px; background:#e1f1f3; color:#0b7285; font-weight:800; border-radius:14px; }
+.welcome h2 { margin:18px 0 5px; letter-spacing:-.03em; } .welcome p { color:#607287; }
+.suggestions { display:grid; gap:9px; max-width:450px; margin:25px auto; } .suggestions button { text-align:left; display:flex; justify-content:space-between; gap:12px; font-size:.86rem; }
+.turn { width:100%; min-width:0; } .turn.user { width:auto; max-width:85%; align-self:flex-end; background:#dfeff2; border-radius:14px 14px 3px 14px; padding:12px 16px; }
+.author { display:block; color:#0b7285; font-size:.76rem; font-weight:750; margin-bottom:6px; } .turn p { margin:0 0 8px; line-height:1.55; overflow-wrap:anywhere; }
+.notice { margin-top:14px; background:#fff6df; color:#704c09; padding:12px; border-radius:8px; font-size:.84rem; line-height:1.5; } .notice button { margin:5px 0 0 5px; }
+.progress { color:#607287; font-size:.86rem; }
+.composer { position:sticky; bottom:0; background:#f3f6fa; padding:12px 0 9px; z-index:1; }
+.composer form { background:#fff; border:1px solid #cbd9e3; border-radius:14px; padding:14px; box-shadow:0 5px 25px #203c5910; }
+.composer label { display:block; color:#46596b; font-size:.8rem; font-weight:650; }
+textarea { display:block; width:100%; border:none; resize:vertical; min-height:66px; padding:8px 0; color:#17283a; background:#fff; }
+.composer-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; } small,.footnote { color:#63768a; font-size:.75rem; }
+.primary { background:#0b7285; color:#fff; border-color:#0b7285; } .footnote { text-align:center; margin:7px 0; line-height:1.4; }
+@media(max-width:550px) { .page { padding:16px 12px 0; } h1 { font-size:1.3rem; } .secondary { font-size:.75rem; } }
