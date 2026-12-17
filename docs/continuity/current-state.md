@@ -1,32 +1,34 @@
-# Checkpoint — Primeira vertical de relatórios sintéticos
+# Checkpoint — Central de agentes e refinamento conversacional
 Data: 2026-12-17. Branch: main.
-Último commit de implementação: d7078faa3fd146c79d8346f15651d7f4d5b920ad (feat(dashboard): display computed educational indicators and report filters).
+Último commit de implementação: 348fdaa390a881e86c1616332597a0f33de890ed (feat(reports-ui): add computed analysis summary to each chat result).
 
-## Concluído
-- Documentação, roadmap, segurança, AGENTS.md; Java 21, Spring Boot 4.0.10, Spring AI 2.0.3 e ModelPort/OllamaModelAdapter opcional.
-- Harness Java: AgentRegistry, AgentExecutor síncrono e limitado, AgentTool, ToolRegistry e ToolSession com allowlist confiável, contrato tipado e orçamento atômico de chamadas.
-- Catálogo sintético v1: 216 matrículas, 162 conclusões, taxa 75%, três anos/cursos/unidades; ReportQuery permite composição de métricas, dimensões e filtros; SyntheticAnalytics em memória (sem SQL ou Moodle), ReportData com definição e fonte.
-- ReportPlanner usa saída JSON estrita do modelo, rejeita plano inválido e não fabrica números. ReportsService executa ferramenta autorizada e aceita uma inferência simultânea; ainda não usa AgentRegistry/AgentExecutor diretamente. Sem timeout garantido, auditoria, contexto ou persistência.
-- API GET /api/demo/catalog (inclui KPIs), POST /api/demo/report e POST /api/demo/chat, somente perfil demo; chatbot requer também local-ai. Loopback padrão; sem autenticação, dados exclusivamente sintéticos, não expor em rede.
-- Angular 21.2.0, Node 22, TypeScript 5.9.3, SCSS, ECharts 6.0.0, Vitest; dashboard responsivo, formulário de relatório, barras/linhas/setores (setores indisponíveis para taxas), tabela, filtros e evidências. Chat usa endpoint real quando habilitado; histórico somente visual, sem memória semântica. Sem exportação ou gráficos escolhidos automaticamente pelo modelo. Lockfile npm versionado e npm ci no pipeline.
-- Guia atualizado: docs/development/local-setup.md; arquitetura ADR-005; catálogo: docs/architecture/synthetic-catalog.md.
+## Estado atual
+- Requisitos, arquitetura (ADR-001 a ADR-006), segurança, roadmap e AGENTS.md.
+- Backend Java 21/Spring Boot 4.0.10/Spring AI 2.0.3; ModelPort e OllamaModelAdapter opt-in, Qwen3 4B candidato.
+- Harness: AgentRegistry, AgentExecutor síncrono, AgentTool, ToolRegistry, ToolSession com allowlist, tipos e orçamento. ReportsService usa ToolRegistry/ToolSession e uma inferência concorrente; integração direta ao AgentExecutor, timeout garantido, auditoria e autenticação pendentes.
+- Catálogo/fixture em memória: 216 matrículas, 162 conclusões, taxa 75%; 3 anos, cursos e unidades sintéticos. ReportQuery tipado com métricas, dimensões e filtros. Não é Moodle/JDBC nem Text-to-SQL arbitrário.
+- API demo catalog/report/chat; perfil demo local, sem autenticação; chat requer local-ai.
+- Nova experiência aprovada: home Inteligência Educacional com card Agente de Relatórios; rota por fragmento #/relatorios, botão Nova análise, retorno à central; sessão em memória do componente preservada na navegação. Campo de chat sticky abaixo e resultados anteriores mantidos acima; sem formulário obrigatório.
+- Cada resposta tem ReportResultComponent, barras/linhas/setores, indicadores calculados, insight determinístico de maior valor quando único, tabela, filtros, fonte e CSV. Taxa consolidada ponderada pelo denominador; sem setores para taxas. PDF/XLSX pendentes.
+- ChatContext inclui última ReportQuery validada, último prompt relevante e tipo de gráfico; backend valida contexto e plano, chart enum, orienta modelo a preservar filtros não alterados. Contexto não concede autorização; sem memória persistente, sem histórico completo no modelo. Nova análise e recarga limpam sessão. Real Qwen ainda não testado.
+- Angular 21.2.0, ECharts 6.0.0, TypeScript 5.9.3, Node 22, lockfile e npm ci. Testes de navegação, contexto, preservação de resultados, CSV e cálculo ponderado.
 
-## Evidências de validação
-- CI #3 no checkpoint anterior 77c61db0d099b2ac16bddc3a00f566fc18234659: completed/success (run 50046858294).
-- CI #5: Angular inicial compilou e testou; run 50047536249, job frontend 154285345644. Lockfile gerado nessa execução, recuperado dos logs públicos de bootstrap com validação CRC e dependências, versionado; etapa temporária removida.
-- CI #11, SHA 94301ad9c53ddc6718bbaa65d027d8722382115e, run 50048674137: backend e build frontend passaram, teste Angular falhou por TS2571 (opções ECharts unknown). Corrigido no commit 24312af1302f216b9c2d984d84c3317158f7be69; CI #12 run 50048869146 completed/success.
-- CI #13, SHA d7078faa3fd146c79d8346f15651d7f4d5b920ad, run 50048987652: completed/success; backend Maven verify: 19 registrados, 18 aprovados e 1 smoke Ollama ignorado, zero falhas/erros. Frontend npm ci, build e 2 arquivos de testes aprovados (3 casos definidos). https://github.com/chmoreira12/inteligencia-educacional/actions/runs/50048987652
-- Não executamos Ollama real, benchmark de RAM, navegador E2E nem conexão com Moodle. Testes de frontend são unitários, não validação visual. Último commit de checkpoint é documental e aciona novo CI; conferir HEAD e workflow antes de continuar.
+## Evidências de CI
+- CI #14 no HEAD anterior 928d199e3dc430a5599e2621df36130dc7981907: success, run 50049388779.
+- CI #15 no refinamento backend 7676fc5b317b9de326189fa2f64df5c78915f4eb: success, run 50052192947.
+- CI #16 no commit intermediário 4a82f41dc4b2d9ef8b1c70ed66981ba4b26e76bb: failure frontend por referência a ReportResultComponent antes de sua criação. Resolvido no commit 07ba1d1dc3706894f571bb5c0e8e461fd2cf1bf9; CI #17 success, run 50052587551. Evitar dependências não presentes em futuros commits.
+- CI #18 no SHA 348fdaa390a881e86c1616332597a0f33de890ed: completed/success, run 50052730871, backend e frontend aprovados. https://github.com/chmoreira12/inteligencia-educacional/actions/runs/50052730871
+- Smoke Ollama real continua ignorado por padrão. Sem teste E2E em navegador, benchmark RAM, avaliação de precisão real ou integração Moodle. Commit documental posterior aciona CI próprio; confirmar HEAD.
 
 ## Próximos incrementos
-1. Confirmar CI de HEAD; usuário testa localmente conforme guia, com e sem IA. Registrar benchmark e precisão do Qwen3 4B usando perguntas de referência. Se falhar, investigar logs e ajustar sem alucinar.
-2. Fonte analítica PostgreSQL separada, fixture sintética em SQL, JDBC com credenciais de leitura, catálogo de relações e metadados autorizados. Compilar planos tipados em consultas parametrizadas; validar escopo, limites, timeout e impedir SQL arbitrário. Expandir métricas/dimensões e testes adversariais.
-3. Integrar execução dos relatórios ao núcleo AgentRegistry/AgentExecutor de maneira tipada, ciclo de execução, autorização, timeout, auditoria, contexto e isolamento. Identidade institucional ainda desconhecida.
-4. Exportações CSV/XLSX/PDF e melhorias de UI (seleção automática de gráficos, refinamento conversacional, E2E); persistência PostgreSQL, autenticação e SSE conforme dependências.
-5. Somente após autorização e levantamento do Moodle real, implementar adaptador/dialeto e ampliar catálogo. RAG vetorial e serviços adicionais apenas se necessário.
+1. Confirmar CI do HEAD e testar Qwen real local; avaliar precisão e latência de perguntas e refinamentos, com resultados esperados. Medir RAM. Confirmar UX em navegador.
+2. PostgreSQL analítico separado e fixture SQL; JDBC somente leitura, catálogo de relações, compilação de planos parametrizados, autorização/escopo, limites e timeout, testes adversariais. Expandir métricas e agrupamentos e suportar consultas de múltiplas métricas.
+3. Evoluir Harness com AgentExecutor tipado, ciclo de execução, timeout, auditoria, identidade, memória persistente isolada e revalidação de autorização.
+4. Exportações PDF/XLSX, análises narrativas fundamentadas, refinamento mais amplo, histórico persistente e E2E. Somente depois conectar Moodle real com autorização e revisão de segurança.
+5. RAG vetorial, Kafka/Redis/Kubernetes somente se necessário.
 
-## Decisões e bloqueios
-Repositório público observado no início; só protótipo sintético. Não incluir dados ou configurações institucionais. Hardware, SGBD, plugins, regras dos indicadores e identidade institucional desconhecidos. Sem acesso ao Moodle, sem APIs pagas, sem garantia de 8 GB ou cobertura irrestrita. Não publicar demo na rede. Não confundir allowlist de ferramentas com controle de acesso por usuário. Dependências fixadas para reprodução; revisão de segurança antes do piloto.
+## Limites
+Repositório público: exclusivamente protótipo genérico sintético. Sem dados, esquemas privados ou credenciais institucionais. Não publicar demo na rede. Hardware, SGBD, versão/plugins Moodle, regras dos indicadores e autenticação institucional desconhecidos. Meta de 8 GB experimental. Sem APIs pagas. Não alegar cobertura de todo Moodle nem precisão de modelo sem testes reais. Hash navigation provisória; sem dependência nova neste lote.
 
-## Comandos
-Backend: `cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=demo`. Frontend: `cd frontend && npm ci && npm start`. Acesse http://127.0.0.1:4200. Para chatbot real, Ollama local com qwen3:4b e backend com perfis demo,local-ai. Veja guia local. CI: mvn verify e npm ci/build/test.
+## Execução
+Backend: `cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=demo`. Frontend: `cd frontend && npm ci && npm start`. Acesse http://127.0.0.1:4200 e clique Agente de Relatórios. Sem IA, Ver exemplo. Com Ollama e qwen3:4b, reinicie backend com perfis demo,local-ai. Consulte docs/development/local-setup.md. CI: mvn verify; npm ci/build/test.

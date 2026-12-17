@@ -29,3 +29,6 @@ Ações de escrita no Moodle, agentes autônomos com acesso irrestrito, decisão
 
 ## Questões abertas
 Versão do Moodle, SGBD, plugins, campos personalizados, regras de matrícula/conclusão/aprovação/evasão, identidade institucional, volume, concorrência, hardware, autorização de dados e hospedagem. Não assumir equivalências entre matrícula, aluno único, aprovação e conclusão. Documentar definições e denominadores antes de publicar indicadores reais.
+
+## Experiência aprovada — 2026-12-17
+A página inicial é uma central denominada Inteligência Educacional, com cards clicáveis de agentes implementados. O primeiro é Agente de Relatórios, em página própria. O chatbot é o meio principal de solicitar análises, sem exigir formulário de filtros. A análise aparece acima do compositor: indicadores, gráfico, tabela, texto explicativo, fonte e opções de download. O compositor permanece na parte inferior para refinamentos e acréscimos; cada resultado preserva a versão anterior no histórico. Nova análise limpa o contexto. Exportar após visualizar é o padrão, sem excluir solicitação direta de arquivo no futuro. CSV inicial; PDF e XLSX planejados. A memória de sessão atual é provisória; persistência e controle por usuário permanecem requisitos. Não apresentar cards de agentes inexistentes como funcionais.

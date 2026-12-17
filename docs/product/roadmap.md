@@ -10,3 +10,5 @@
 8. Novos agentes, RAG vetorial e mensageria apenas com necessidade demonstrada.
 
 Cada etapa pode conter vários commits em um lote. Estado efetivo e próximos passos estão em docs/continuity/current-state.md.
+
+Ajuste de experiência aprovado: a central de agentes substitui o dashboard inicial como navegação principal. A vertical conversacional mantém resultados e contexto da última consulta; ampliar memória persistente, combinações de indicadores, exportações e cobertura de dados nas próximas etapas. O dashboard geral pode voltar como funcionalidade própria se necessário.
