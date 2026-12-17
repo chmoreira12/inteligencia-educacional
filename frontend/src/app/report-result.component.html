@@ -1,0 +1,15 @@
+<section class="result">
+  <header><div><span class="eyebrow">RESULTADO CALCULADO</span><h3>{{metrics[report().query.metric]}}</h3></div><label>Visualização
+    <select [value]="kind()" (change)="changeKind($any($event.target).value)">
+      <option value="bar">Barras</option><option value="line">Linhas</option><option value="pie" [disabled]="report().unit === '%'">Setores</option>
+    </select>
+  </label></header>
+  @if (report().rows.length) {
+    <app-report-chart [report]="report()" [kind]="kind()" />
+    <div class="table-scroll"><table><thead><tr><th>Grupo</th><th>Valor</th><th>Matrículas</th><th>Conclusões</th></tr></thead><tbody>
+      @for (row of report().rows; track row.label) { <tr><td>{{row.label}}</td><td>{{row.value | number:'1.0-2'}} {{report().unit === '%' ? '%' : ''}}</td><td>{{row.enrollments}}</td><td>{{row.completions}}</td></tr> }
+    </tbody></table></div>
+  } @else { <p>Nenhum registro encontrado para os filtros solicitados.</p> }
+  <p class="evidence">Filtros: {{report().query.year ?? 'todos os anos'}} · {{report().query.course ?? 'todos os cursos'}} · {{report().query.organization ?? 'todas as unidades'}}<br>{{report().definition}}<br>{{report().source}}</p>
+  <footer><button type="button" (click)="downloadCsv()">↓ Baixar CSV</button></footer>
+</section>

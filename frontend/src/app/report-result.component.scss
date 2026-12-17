@@ -1,0 +1,6 @@
+.result { padding:20px; border:1px solid #dce5ee; border-radius:12px; background:#fff; }
+header { display:flex; justify-content:space-between; align-items:center; gap:12px; } .eyebrow { font-size:.68rem; letter-spacing:.11em; font-weight:800; color:#0b7285; } h3 { margin:5px 0; font-size:1.22rem; }
+label { display:flex; flex-direction:column; gap:5px; color:#46596b; font-size:.78rem; font-weight:650; } select,button { border:1px solid #cbd9e3; border-radius:7px; background:#fff; color:#17283a; padding:9px 12px; font:inherit; }
+.table-scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-size:.85rem; } th,td { padding:10px; text-align:left; border-bottom:1px solid #e4eaf0; white-space:nowrap; } th { color:#53677b; background:#f3f6fa; } .evidence { color:#63768a; font-size:.76rem; line-height:1.6; }
+footer { display:flex; justify-content:flex-end; } button { color:#0b7285; font-weight:650; }
+@media(max-width:550px) { .result { padding:12px; } }
