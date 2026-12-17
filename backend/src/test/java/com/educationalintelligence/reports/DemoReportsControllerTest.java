@@ -21,6 +21,16 @@ class DemoReportsControllerTest {
     }
 
     @Test
+    void catalogIncludesComputedSummary() throws Exception {
+        var result = client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/demo/catalog")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, result.statusCode());
+        assertTrue(result.body().contains("\"enrollments\":216"), result.body());
+        assertTrue(result.body().contains("\"completions\":162"), result.body());
+        assertTrue(result.body().contains("\"completionRate\":75.0"), result.body());
+    }
+
+    @Test
     void computesRealFixtureResultsWithoutModel() throws Exception {
         var result = post("report", "{\"metric\":\"ENROLLMENTS\",\"groupBy\":\"YEAR\"}");
         assertEquals(200, result.statusCode(), result.body());

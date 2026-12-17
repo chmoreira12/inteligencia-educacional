@@ -18,12 +18,12 @@ public final class DemoReportsController {
 
     public DemoReportsController(ObjectProvider<ModelPort> model) { this.model = model; }
 
-    public record Catalog(List<String> courses, List<String> organizations, List<Integer> years, boolean modelAvailable) {}
+    public record Catalog(List<String> courses, List<String> organizations, List<Integer> years, boolean modelAvailable, ReportsService.Summary summary) {}
     public record ChatRequest(String prompt) {}
 
     @GetMapping("/catalog")
     public Catalog catalog() {
-        return new Catalog(SyntheticCatalog.COURSES, SyntheticCatalog.ORGANIZATIONS, SyntheticCatalog.YEARS, model.getIfAvailable() != null);
+        return new Catalog(SyntheticCatalog.COURSES, SyntheticCatalog.ORGANIZATIONS, SyntheticCatalog.YEARS, model.getIfAvailable() != null, reports.summary());
     }
 
     @PostMapping("/report")

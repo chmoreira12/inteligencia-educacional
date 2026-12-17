@@ -23,3 +23,5 @@ select,textarea { width:100%; min-width:0; background:#fff; border:1px solid #c9
 .bubble { padding:12px; border-radius:10px; font-size:.88rem; line-height:1.5; overflow-wrap:anywhere; } .agent { background:#edf3f8; align-self:flex-start; } .user { background:#dff3f4; align-self:flex-end; }
 .chat-form { display:flex; flex-direction:column; gap:10px; border-top:1px solid #e0e7ee; padding-top:16px; } textarea { resize:vertical; }
 @media(max-width:950px) { .workspace { grid-template-columns:1fr; } } @media(max-width:550px) { .top,.intro { flex-wrap:wrap; } .shell { padding:22px 4%; } .filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .card { padding:16px; } h1 { font-size:1.6rem; } }
+
+.summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:20px; } .kpi { display:flex; flex-direction:column; gap:5px; } .kpi span { color:#53677b; font-size:.83rem; font-weight:650; } .kpi strong { font-size:2rem; font-variant-numeric:tabular-nums; color:#102a43; } .kpi small { color:#63768a; font-size:.75rem; } @media(max-width:550px) { .summary { grid-template-columns:1fr; gap:10px; } }

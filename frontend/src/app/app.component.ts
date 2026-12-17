@@ -48,6 +48,11 @@ export class AppComponent implements OnInit {
   }
   setReport(report: ReportData) {
     this.report.set(report);
+    this.metric = report.query.metric;
+    this.dimension = report.query.groupBy;
+    this.year = report.query.year;
+    this.course = report.query.course;
+    this.organization = report.query.organization;
     if (report.unit === '%' && this.chart() === 'pie') this.chart.set('bar');
   }
   send() {

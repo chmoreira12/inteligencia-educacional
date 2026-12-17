@@ -10,6 +10,13 @@
       <button type="button" (click)="loadCatalog()">Reconectar</button>
     </section>
   }
+  @if (catalog(); as meta) {
+    <section class="summary" aria-label="Indicadores gerais da base sintética">
+      <article class="card kpi"><span>Matrículas</span><strong>{{meta.summary.enrollments | number:'1.0-0'}}</strong><small>Todos os anos da fixture</small></article>
+      <article class="card kpi"><span>Conclusões</span><strong>{{meta.summary.completions | number:'1.0-0'}}</strong><small>Matrículas concluídas</small></article>
+      <article class="card kpi"><span>Taxa de conclusão</span><strong>{{meta.summary.completionRate | number:'1.0-2'}}%</strong><small>Conclusões / matrículas</small></article>
+    </section>
+  }
   <div class="workspace">
     <section class="card reports" aria-labelledby="reports-title">
       <div class="section-title"><div><p class="eyebrow">ANÁLISE</p><h2 id="reports-title">Relatórios personalizados</h2></div></div>
@@ -30,7 +37,7 @@
         <div class="table-scroll"><table><thead><tr><th>Grupo</th><th>Valor</th><th>Matrículas</th><th>Conclusões</th></tr></thead><tbody>
           @for (row of data.rows; track row.label) { <tr><td>{{row.label}}</td><td>{{row.value | number:'1.0-2'}} {{data.unit === '%' ? '%' : ''}}</td><td>{{row.enrollments}}</td><td>{{row.completions}}</td></tr> }
         </tbody></table></div>
-        <p class="evidence">{{data.definition}}<br>{{data.source}}</p>
+        <p class="evidence">Filtros: {{data.query.year ?? 'todos os anos'}} · {{data.query.course ?? 'todos os cursos'}} · {{data.query.organization ?? 'todas as unidades'}}<br>{{data.definition}}<br>{{data.source}}</p>
       } @else { <div class="empty">Os gráficos e os dados calculados aparecerão aqui após uma consulta.</div> }
     </section>
     <section class="card assistant" aria-labelledby="assistant-title">
