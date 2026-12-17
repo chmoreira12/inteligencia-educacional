@@ -10,7 +10,7 @@ spring:
       chat:
         model: qwen3:4b
         num-ctx: 2048
-        num-predict: 256
+        num-predict: 512
         temperature: 0.1
         think: false
         format: json

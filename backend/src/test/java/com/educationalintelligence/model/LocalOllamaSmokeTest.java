@@ -27,6 +27,7 @@ class LocalOllamaSmokeTest {
 
         assertEquals("SUCCEEDED", result.status());
         assertNotNull(result.report());
+        assertEquals(1, result.reports().size());
         assertEquals(new ReportQuery(ReportQuery.Metric.ENROLLMENTS, ReportQuery.Dimension.YEAR,
                 null, null, null), result.report().query());
         assertEquals(List.of("2024", "2025", "2026"),
