@@ -1,0 +1,46 @@
+# Arquitetura proposta
+
+## ADR-001 — Monólito modular
+Status: aceito para protótipo. Java 21, Maven, Spring Boot, Angular/TypeScript/SCSS; módulos por domínio. Evitar infraestrutura distribuída precoce. PostgreSQL para dados próprios, JDBC para fonte analítica Moodle. Integração local via Spring AI/Ollama, Qwen3 4B quantizado como candidato, ECharts, Apache POI e PDFBox. Versões concretas verificadas na implementação. RAG vetorial, Kafka, Redis, Kubernetes e MCP adiados. Não carregar múltiplos modelos simultaneamente por padrão.
+
+```mermaid
+flowchart TD
+  U[Usuário] --> UI[Angular: dashboard e chatbot]
+  UI --> API[Spring Boot REST e SSE]
+  API --> AUTH[Autorização]
+  AUTH --> H[Harness Core]
+  H --> A[Reports Agent]
+  A --> M[Model Port]
+  M --> O[Ollama local]
+  A --> C[Catálogo autorizado]
+  A --> G[SQL Guard e executor]
+  G --> D[(Base analítica Moodle)]
+  A --> R[Report e Chart Engine]
+  H --> P[(PostgreSQL da aplicação)]
+  R --> API
+```
+
+## Fronteiras
+- harness: contratos de agente, execução, registro, orçamento, contexto e ferramentas; sem dependência de Moodle, Spring AI ou Angular.
+- model: porta para inferência e adaptador local; configuração de modelo e contexto; sem credencial de banco.
+- catalog: metadados e semântica autorizados; busca lexical inicialmente; RAG posterior.
+- analytics: fonte JDBC separada, política de acesso, planejamento, validação e execução de leitura.
+- reports: agente, resultados tipados, evidência, gráficos e exportação.
+- dashboard: indicadores conhecidos e definidos, independentemente da IA.
+- identity/audit: autorização, identidade e trilha de execução.
+- frontend: renderização de dados e estados; não executa SQL ou código produzido pelo modelo.
+
+## ADR-002 — IA interpreta; aplicação calcula
+O modelo recebe apenas contexto autorizado e necessário; emite plano estruturado. Java valida esquema, filtros, escopo e orçamento. O SQL é produzido ou proposto dinamicamente e tratado como entrada não confiável. Banco calcula agregações; Java verifica resultados e renderiza exportações. Gráficos referenciam colunas reais. Ambiguidade gera esclarecimento; falha gera estado explícito. Não enviar tabelas inteiras ao modelo.
+
+## ADR-003 — Fontes separadas
+Banco próprio armazena sessões, tarefas e auditoria. Base analítica separada, sincronizada por processo autorizado, nunca credenciais de escrita do Moodle. Catálogo versionado por esquema/dialeto, com glossário de indicadores. Não prometer cobertura de dados não disponíveis, arquivos ou plugins não mapeados.
+
+## ADR-004 — Economia de recursos
+Fila limitada, uma inferência concorrente inicial, contexto limitado e timeout, limite de chamadas a ferramentas, streaming de exportações, paginação. Modelo configurável, sem fallback externo. Benchmark antes da produção. Não adicionar serviços somente por valor de portfólio.
+
+## Fluxo de execução
+Receber solicitação autenticada → carregar contexto autorizado → selecionar agente → consultar catálogo → elaborar plano → validar e executar leitura → validar resultado → formatar tabela/gráfico/exportação → entregar e auditar. Estados propostos: QUEUED, RUNNING, SUCCEEDED, FAILED, CANCELLED, NEEDS_CLARIFICATION. Limites devem ser aplicados fora do modelo. Retries somente seguros e limitados.
+
+## Implantação
+Desenvolvimento com dados sintéticos, serviços locais e CI sem dados reais. Produção exige rede interna, TLS, identidade institucional, backup, capacidade medida e revisão de segurança. O modelo não deve ter acesso de rede livre. Logs e backups têm política de retenção própria.
