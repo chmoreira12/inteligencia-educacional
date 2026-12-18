@@ -17,8 +17,9 @@ class MoodleConfiguration {
                 || env.acceptsProfiles(Profiles.of("demo", "moodle-fixture"))
                 || !env.acceptsProfiles(Profiles.of("local-ai"))
                 || !"127.0.0.1".equals(env.getProperty("server.address"))
-                || !"http://127.0.0.1:11434".equals(env.getProperty("spring.ai.ollama.base-url"))) {
-            throw new IllegalStateException("Homologação exige aprovação explícita, perfis moodle-pilot,local-ai e serviços em loopback");
+                || !"http://127.0.0.1:11434".equals(env.getProperty("spring.ai.ollama.base-url"))
+                || !"qwen3:4b".equals(env.getProperty("spring.ai.ollama.chat.model"))) {
+            throw new IllegalStateException("Homologação exige aprovação explícita, perfis moodle-pilot,local-ai, Qwen3 4B e serviços em loopback");
         }
         var source = new MoodlePilotDatabase(
                 env.getRequiredProperty("MOODLE_DB_NAME"), env.getRequiredProperty("MOODLE_DB_USER"),

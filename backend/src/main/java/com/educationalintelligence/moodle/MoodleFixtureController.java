@@ -16,6 +16,7 @@ import java.util.concurrent.Semaphore;
 @Profile("(moodle-fixture | moodle-pilot) & !demo")
 @RequestMapping({"/api/moodle", "/api/moodle-fixture"})
 public final class MoodleFixtureController {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(MoodleFixtureController.class);
     private final ObjectProvider<ModelPort> model;
     public MoodleFixtureController(ObjectProvider<ModelPort> model, MoodleDataSource source) {
         this.model = model;
@@ -63,21 +64,30 @@ public final class MoodleFixtureController {
         var local = model.getIfAvailable();
         if (local == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Modelo local não configurado");
         if (!execution.tryAcquire()) return new ChatResponse("BUSY", "Agente ocupado", null);
+        long started = System.nanoTime();
+        String stage = "CATALOG";
         try {
             var session = tools.openSession(Set.of("inspect-moodle", "query-moodle"), 2);
             var catalog = session.call("inspect-moodle", new MoodleCatalogTool.Request(), MoodleSchemaExplorer.Catalog.class);
+            stage = "PLAN";
             var plan = new MoodleQueryPlanner(local).plan(request.prompt(), catalog, request.previousQuery());
             if (plan.status() == MoodleQueryPlanner.Status.CLARIFY) {
                 return new ChatResponse("NEEDS_CLARIFICATION", "Não consegui definir uma consulta segura. Especifique a contagem, o período ou o curso. Posso consultar matrículas, participantes distintos, cursos, categorias, contas e conclusões.", null);
             }
+            stage = "QUERY";
             var result = session.call("query-moodle", plan.query(), MoodleQueryResult.class);
+            log.info("Moodle report completed: elapsedMs={}", elapsed(started));
             return new ChatResponse("SUCCEEDED", "Resultado calculado a partir da fonte indicada.", result);
         } catch (IllegalArgumentException ex) {
+            log.warn("Moodle report failed: stage={}, exceptionType={}, elapsedMs={}", stage, ex.getClass().getSimpleName(), elapsed(started));
             return new ChatResponse("FAILED", "Não consegui validar o plano. Reformule a pergunta; nenhum número foi inventado.", null);
         } catch (RuntimeException ex) {
-            return new ChatResponse("FAILED", "Não foi possível consultar o modelo ou a base Moodle.", null);
+            log.warn("Moodle report failed: stage={}, exceptionType={}, elapsedMs={}", stage, ex.getClass().getSimpleName(), elapsed(started));
+            String message = "PLAN".equals(stage) ? "Modelo local indisponível. Confira o Ollama." : "Não foi possível consultar o esquema ou a base Moodle.";
+            return new ChatResponse("FAILED", message, null);
         } finally {
             execution.release();
         }
     }
+    private static long elapsed(long started) { return (System.nanoTime() - started) / 1_000_000L; }
 }

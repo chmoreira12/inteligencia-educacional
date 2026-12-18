@@ -65,3 +65,32 @@ jobs:
         run: npm run build
       - name: Unit tests
         run: npm test
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Package single-origin pilot application
+        working-directory: backend
+        run: |
+          mvn -B -ntp -Ppilot-bundle -DskipTests package
+          jar tf target/educational-intelligence-0.1.0-SNAPSHOT.jar | grep -F 'BOOT-INF/classes/static/index.html'
+      - name: Smoke test packaged UI and runtime endpoint
+        working-directory: backend
+        run: |
+          java -jar target/educational-intelligence-0.1.0-SNAPSHOT.jar --server.port=18080 > /tmp/ie-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..45}; do
+            if curl -fsS http://127.0.0.1:18080/actuator/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18080/ | grep -F 'app-root'
+          curl -fsS http://127.0.0.1:18080/api/runtime | grep -F '"mode":"DEMO"'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inteligencia-educacional-pilot
+          path: backend/target/educational-intelligence-0.1.0-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 7
