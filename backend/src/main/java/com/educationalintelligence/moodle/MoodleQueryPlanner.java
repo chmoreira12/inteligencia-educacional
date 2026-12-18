@@ -2,6 +2,7 @@ package com.educationalintelligence.moodle;
 
 import com.educationalintelligence.model.ModelPort;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
 import java.util.Objects;
 import java.util.StringJoiner;
@@ -18,7 +19,7 @@ public final class MoodleQueryPlanner {
     private final JsonMapper mapper = JsonMapper.builder()
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-            .enable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
+            .enable(EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
             .build();
 
     public MoodleQueryPlanner(ModelPort model) { this.model = Objects.requireNonNull(model); }
