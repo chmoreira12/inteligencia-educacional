@@ -13,26 +13,29 @@ import java.util.Set;
 import java.util.concurrent.Semaphore;
 
 @RestController
-@Profile("moodle-fixture & !demo")
-@RequestMapping("/api/moodle-fixture")
+@Profile("(moodle-fixture | moodle-pilot) & !demo")
+@RequestMapping({"/api/moodle", "/api/moodle-fixture"})
 public final class MoodleFixtureController {
     private final ObjectProvider<ModelPort> model;
-    public MoodleFixtureController(ObjectProvider<ModelPort> model) { this.model = model; }
+    public MoodleFixtureController(ObjectProvider<ModelPort> model, MoodleDataSource source) {
+        this.model = model;
+        this.tools = new ToolRegistry(List.of(new MoodleCatalogTool(source), new MoodleQueryTool(source)));
+    }
 
     public record ChatRequest(String prompt) {}
     public record ChatResponse(String status, String message, MoodleQueryResult result) {}
 
-    private final ToolRegistry tools = new ToolRegistry(List.of(new MoodleCatalogTool(), new MoodleQueryTool()));
+    private final ToolRegistry tools;
     private final Semaphore execution = new Semaphore(1);
 
     @GetMapping("/catalog")
     public MoodleSchemaExplorer.Catalog catalog() {
-        if (!execution.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Fixture ocupada");
+        if (!execution.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Agente ocupado");
         try {
             return tools.openSession(Set.of("inspect-moodle"), 1).call("inspect-moodle",
                     new MoodleCatalogTool.Request(), MoodleSchemaExplorer.Catalog.class);
         } catch (IllegalStateException ex) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Fixture Moodle indisponível ou esquema incompatível");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Moodle indisponível ou esquema incompatível");
         } finally {
             execution.release();
         }
@@ -40,13 +43,13 @@ public final class MoodleFixtureController {
 
     @PostMapping("/query")
     public MoodleQueryResult query(@RequestBody MoodleQuery query) {
-        if (!execution.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Fixture ocupada");
+        if (!execution.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Agente ocupado");
         try {
             return tools.openSession(Set.of("query-moodle"), 1).call("query-moodle", query, MoodleQueryResult.class);
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Plano de consulta não autorizado");
         } catch (IllegalStateException ex) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Não foi possível consultar a fixture");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Não foi possível consultar o Moodle");
         } finally {
             execution.release();
         }
@@ -59,7 +62,7 @@ public final class MoodleFixtureController {
         }
         var local = model.getIfAvailable();
         if (local == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Modelo local não configurado");
-        if (!execution.tryAcquire()) return new ChatResponse("BUSY", "Fixture ocupada", null);
+        if (!execution.tryAcquire()) return new ChatResponse("BUSY", "Agente ocupado", null);
         try {
             var session = tools.openSession(Set.of("inspect-moodle", "query-moodle"), 2);
             var catalog = session.call("inspect-moodle", new MoodleCatalogTool.Request(), MoodleSchemaExplorer.Catalog.class);
@@ -68,11 +71,11 @@ public final class MoodleFixtureController {
                 return new ChatResponse("NEEDS_CLARIFICATION", "Solicite uma contagem por vez, dentro do catálogo autorizado.", null);
             }
             var result = session.call("query-moodle", plan.query(), MoodleQueryResult.class);
-            return new ChatResponse("SUCCEEDED", "Resultado calculado no MySQL sintético.", result);
+            return new ChatResponse("SUCCEEDED", "Resultado calculado a partir da fonte indicada.", result);
         } catch (IllegalArgumentException ex) {
             return new ChatResponse("FAILED", "Plano de consulta inválido ou não autorizado.", null);
         } catch (RuntimeException ex) {
-            return new ChatResponse("FAILED", "Não foi possível consultar o modelo ou a fixture.", null);
+            return new ChatResponse("FAILED", "Não foi possível consultar o modelo ou a base Moodle.", null);
         } finally {
             execution.release();
         }

@@ -6,15 +6,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class MoodleQueryTool implements AgentTool<MoodleQuery, MoodleQueryResult> {
+    private final MoodleDataSource source;
+    public MoodleQueryTool() { this(MoodleDataSource.fixture()); }
+    MoodleQueryTool(MoodleDataSource source) { this.source = source; }
+
     @Override public String id() { return "query-moodle"; }
     @Override public Class<MoodleQuery> inputType() { return MoodleQuery.class; }
     @Override public Class<MoodleQueryResult> outputType() { return MoodleQueryResult.class; }
 
     @Override
     public MoodleQueryResult execute(MoodleQuery query) {
-        var compiled = new MoodleQueryCompiler().compile(query);
-        try (var connection = MoodleFixtureDatabase.open()) {
-            var catalog = new MoodleSchemaExplorer().inspect(connection);
+        var compiled = new MoodleQueryCompiler(source.prefix()).compile(query);
+        try (var connection = source.open()) {
+            var catalog = new MoodleSchemaExplorer().inspect(connection, source.prefix(), source.source());
             try (var statement = connection.prepareStatement(compiled.sql())) {
                 statement.setQueryTimeout(3);
                 statement.setMaxRows(query.limit() + 1);
@@ -34,7 +38,7 @@ public final class MoodleQueryTool implements AgentTool<MoodleQuery, MoodleQuery
                 return new MoodleQueryResult(query, catalog.source(), rows, truncated);
             }
         } catch (SQLException ex) {
-            throw new IllegalStateException("Fixture query unavailable");
+            throw new IllegalStateException("Moodle query unavailable");
         }
     }
 }

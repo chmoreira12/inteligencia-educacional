@@ -17,6 +17,10 @@ public final class MoodleSchemaExplorer {
     }
 
     public Catalog inspect(Connection connection) throws SQLException {
+        return inspect(connection, "mdl_", MoodleDataSource.fixture().source());
+    }
+
+    Catalog inspect(Connection connection, String prefix, String source) throws SQLException {
         List<Entity> entities = new ArrayList<>();
         try (var statement = connection.prepareStatement("""
                 SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
@@ -26,7 +30,7 @@ public final class MoodleSchemaExplorer {
             statement.setQueryTimeout(3);
             statement.setMaxRows(500);
             for (Table table : Table.values()) {
-                String physical = physical(table);
+                String physical = physical(table, prefix);
                 statement.setString(1, physical);
                 Map<String, String> actual = new HashMap<>();
                 try (var rows = statement.executeQuery()) {
@@ -43,7 +47,7 @@ public final class MoodleSchemaExplorer {
                 entities.add(new Entity(table, physical, table.description, approved));
             }
         }
-        return new Catalog("Fixture MySQL — subconjunto sintético do esquema Moodle 4.5", entities, RELATIONS);
+        return new Catalog(source, entities, RELATIONS);
     }
 
     private static boolean compatible(Kind kind, String type) {

@@ -83,6 +83,13 @@ public final class MoodleSchema {
     static List<Field> fields(Table table) {
         return Arrays.stream(Field.values()).filter(f -> f.table == table).toList();
     }
-    static String physical(Table table) { return "mdl_" + table.suffix; }
+    static String physical(Table table) { return physical(table, "mdl_"); }
+    static String physical(Table table, String prefix) { return validatePrefix(prefix) + table.suffix; }
+    static String validatePrefix(String prefix) {
+        if (prefix == null || !prefix.matches("[A-Za-z0-9_]{0,32}")) {
+            throw new IllegalArgumentException("Invalid Moodle table prefix");
+        }
+        return prefix;
+    }
     private MoodleSchema() {}
 }

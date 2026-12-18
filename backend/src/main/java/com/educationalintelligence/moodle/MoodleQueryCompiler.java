@@ -11,6 +11,10 @@ final class MoodleQueryCompiler {
         Compiled { parameters = List.copyOf(parameters); }
     }
 
+    private final String prefix;
+    MoodleQueryCompiler() { this("mdl_"); }
+    MoodleQueryCompiler(String prefix) { this.prefix = validatePrefix(prefix); }
+
     Compiled compile(MoodleQuery query) {
         Objects.requireNonNull(query);
         var referenced = EnumSet.of(query.root());
@@ -86,8 +90,8 @@ final class MoodleQueryCompiler {
         return new Compiled(sql.toString(), parameters);
     }
 
-    private static String tableSql(Table table) {
-        return "`" + physical(table) + "` " + table.alias;
+    private String tableSql(Table table) {
+        return "`" + physical(table, prefix) + "` " + table.alias;
     }
     private static String expression(Field field, Grain grain) {
         if (grain == Grain.RAW) return field.sql();
