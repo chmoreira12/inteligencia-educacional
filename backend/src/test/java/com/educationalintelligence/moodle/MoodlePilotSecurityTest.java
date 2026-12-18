@@ -47,7 +47,8 @@ class MoodlePilotSecurityTest {
         assertEquals(302, client.send(HttpRequest.newBuilder(uri("/login"))
                 .header("Content-Type", "application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(form)).build(),
                 HttpResponse.BodyHandlers.ofString()).statusCode());
-        assertEquals(200, get(client, "/api/moodle/catalog").statusCode());
+        assertEquals(200, client.send(HttpRequest.newBuilder(uri("/api/moodle/catalog"))
+                .header("Accept", "application/json").build(), HttpResponse.BodyHandlers.ofString()).statusCode());
         var request = HttpRequest.newBuilder(uri("/api/moodle/chat")).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString("{\"prompt\":\"matrículas\"}"));
         assertEquals(403, client.send(request.build(), HttpResponse.BodyHandlers.ofString()).statusCode());
@@ -57,7 +58,7 @@ class MoodlePilotSecurityTest {
         assertEquals(200, response.statusCode(), response.body());
         assertTrue(response.body().contains("SUCCEEDED"), response.body());
         assertTrue(response.body().contains("homologação autorizada"));
-        assertEquals(404, get(client, "/api/demo/catalog").statusCode());
+        assertEquals(404, client.send(HttpRequest.newBuilder(uri("/api/demo/catalog")).build(), HttpResponse.BodyHandlers.ofString()).statusCode());
     }
     private URI uri(String path) { return URI.create("http://127.0.0.1:" + port + path); }
     private HttpResponse<String> get(HttpClient client, String path) throws Exception {
