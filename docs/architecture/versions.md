@@ -9,3 +9,8 @@ Referências:
 
 ## Frontend
 Angular 21.2.0, TypeScript 5.9.3, Node.js 22 (>=22.12), RxJS 7.8.2, ECharts 6.0.0 e Vitest 4.0.18. O package-lock.json foi gerado pelo npm no CI e versionado; utilizar npm ci. Versões iniciais fixadas para reprodutibilidade, não alegação de serem as últimas ou de ausência de vulnerabilidades. Referência de compatibilidade: https://angular.dev/reference/versions.
+
+## Fonte relacional
+MySQL 8.4 para a fixture de integração, esquema core de referência Moodle 4.5 (MOODLE_405_STABLE). MySQL Connector/J é gerenciado pelo BOM do Spring Boot; conferir a versão efetiva no Maven. Versão MySQL, versão Moodle e prefixo do ambiente-alvo ainda não validados. A fixture não instala Moodle nem contém dados reais.
+- https://github.com/moodle/moodle/blob/MOODLE_405_STABLE/lib/db/install.xml
+- https://docs.spring.io/spring-boot/4.0/appendix/dependency-versions/coordinates.html

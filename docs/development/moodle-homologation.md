@@ -1,7 +1,7 @@
 # Preparação de homologação — Moodle
 
 ## Meta
-Validar, quando autorizada, a integração de leitura com uma instância isolada do Moodle. O protótipo atual usa fixture sintética em memória, sem conector JDBC, autenticação ou autorização por usuário. Não apontar o perfil demo para dados reais e não publicar Ollama ou o demo na rede.
+Validar, quando autorizada, a integração de leitura com uma instância isolada do Moodle. O protótipo atual usa fixture sintética em memória, com conector JDBC restrito ao MySQL sintético local, sem autenticação ou autorização por usuário. Não apontar o perfil demo para dados reais e não publicar Ollama ou o demo na rede.
 
 ## Informações a levantar em ambiente aprovado
 - Versão do Moodle e plugins relevantes; dialeto e versão do SGBD (por exemplo, PostgreSQL ou MariaDB/MySQL), prefixo das tabelas, volume aproximado e regras institucionais dos indicadores.
@@ -22,4 +22,4 @@ Validar, quando autorizada, a integração de leitura com uma instância isolada
 - Inteligência Educacional e Ollama: dentro da rede autorizada, sem API de nuvem.
 - Comunicação com a fonte somente a partir do backend aprovado; não disponibilizar credenciais ao navegador ou LLM.
 
-Nenhuma conexão, restauração de backup, alteração de rede ou implantação foi realizada. O SGBD e versão efetivos ainda não foram confirmados. Os próximos passos são desenvolver e testar o mecanismo seguro de acesso com dados sintéticos.
+Nenhuma conexão, restauração de backup, alteração de rede ou implantação foi realizada. Alvo MySQL/Moodle 4.5 informado; versões exatas, prefixo e esquema efetivo ainda não confirmados. O mecanismo de leitura e consultas agregadas iniciais está implementado para uma fixture sintética. Ampliar catálogo, semântica, autorização e avaliação antes de permitir conexão de homologação.
