@@ -1,6 +1,8 @@
 package com.educationalintelligence.moodle;
 
 import com.educationalintelligence.harness.ToolRegistry;
+import com.educationalintelligence.model.ModelPort;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +16,12 @@ import java.util.concurrent.Semaphore;
 @Profile("moodle-fixture & !demo")
 @RequestMapping("/api/moodle-fixture")
 public final class MoodleFixtureController {
+    private final ObjectProvider<ModelPort> model;
+    public MoodleFixtureController(ObjectProvider<ModelPort> model) { this.model = model; }
+
+    public record ChatRequest(String prompt) {}
+    public record ChatResponse(String status, String message, MoodleQueryResult result) {}
+
     private final ToolRegistry tools = new ToolRegistry(List.of(new MoodleCatalogTool(), new MoodleQueryTool()));
     private final Semaphore execution = new Semaphore(1);
 
@@ -39,6 +47,32 @@ public final class MoodleFixtureController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Plano de consulta não autorizado");
         } catch (IllegalStateException ex) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Não foi possível consultar a fixture");
+        } finally {
+            execution.release();
+        }
+    }
+
+    @PostMapping("/chat")
+    public ChatResponse chat(@RequestBody ChatRequest request) {
+        if (request.prompt() == null || request.prompt().isBlank() || request.prompt().length() > 600) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Solicitação inválida");
+        }
+        var local = model.getIfAvailable();
+        if (local == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Modelo local não configurado");
+        if (!execution.tryAcquire()) return new ChatResponse("BUSY", "Fixture ocupada", null);
+        try {
+            var session = tools.openSession(Set.of("inspect-moodle", "query-moodle"), 2);
+            var catalog = session.call("inspect-moodle", new MoodleCatalogTool.Request(), MoodleSchemaExplorer.Catalog.class);
+            var plan = new MoodleQueryPlanner(local).plan(request.prompt(), catalog);
+            if (plan.status() == MoodleQueryPlanner.Status.CLARIFY) {
+                return new ChatResponse("NEEDS_CLARIFICATION", "Solicite uma contagem por vez, dentro do catálogo autorizado.", null);
+            }
+            var result = session.call("query-moodle", plan.query(), MoodleQueryResult.class);
+            return new ChatResponse("SUCCEEDED", "Resultado calculado no MySQL sintético.", result);
+        } catch (IllegalArgumentException ex) {
+            return new ChatResponse("FAILED", "Plano de consulta inválido ou não autorizado.", null);
+        } catch (RuntimeException ex) {
+            return new ChatResponse("FAILED", "Não foi possível consultar o modelo ou a fixture.", null);
         } finally {
             execution.release();
         }
