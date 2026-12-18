@@ -10,11 +10,11 @@ import { ReportsPageComponent } from './reports-page.component';
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
-  private readonly http = inject(HttpClient, { optional: true });
-  readonly mode = signal<'DEMO' | 'FIXTURE' | 'PILOT' | 'LOADING' | 'ERROR'>(this.http ? 'LOADING' : 'DEMO');
+  private readonly http = inject(HttpClient);
+  readonly mode = signal<'DEMO' | 'FIXTURE' | 'PILOT' | 'LOADING' | 'ERROR'>('LOADING');
   readonly modelAvailable = signal(false);
   constructor() {
-    this.http?.get<{mode:'DEMO'|'FIXTURE'|'PILOT',modelAvailable:boolean}>('/api/runtime').subscribe({
+    this.http.get<{mode:'DEMO'|'FIXTURE'|'PILOT',modelAvailable:boolean}>('/api/runtime').subscribe({
       next: value => { this.mode.set(value.mode); this.modelAvailable.set(value.modelAvailable); },
       error: () => this.mode.set('ERROR')
     });
