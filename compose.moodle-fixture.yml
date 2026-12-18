@@ -1,0 +1,19 @@
+# For local synthetic tests ONLY; not a Moodle installation or production database.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: fixture-root-only
+      MYSQL_DATABASE: moodle_fixture
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - ./infra/mysql/fixture.sql:/docker-entrypoint-initdb.d/01-fixture.sql:ro
+      - moodle-fixture-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+volumes:
+  moodle-fixture-data:

@@ -1,0 +1,3 @@
+# Local synthetic Moodle-compatible fixture only.
+server:
+  address: 127.0.0.1

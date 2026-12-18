@@ -14,6 +14,19 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: fixture-root-only
+          MYSQL_DATABASE: moodle_fixture
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=30
     defaults:
       run:
         working-directory: backend
@@ -27,7 +40,11 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
+      - name: Initialize synthetic Moodle schema
+        run: docker exec -i ${{ job.services.mysql.id }} mysql -uroot -pfixture-root-only moodle_fixture < ../infra/mysql/fixture.sql
       - name: Build and test
+        env:
+          RUN_MYSQL_FIXTURE_TEST: 'true'
         run: mvn -B -ntp verify
   frontend:
     runs-on: ubuntu-latest
