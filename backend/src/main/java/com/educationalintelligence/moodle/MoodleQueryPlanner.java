@@ -38,10 +38,10 @@ public final class MoodleQueryPlanner {
                     + mapper.writeValueAsString(previous);
         }
         String prompt = """
-                Planeje UMA consulta agregada de contagem. Nunca escreva SQL, números de resultados ou dados pessoais.
+                Planeje UMA consulta agregada. Nunca escreva SQL, números de resultados ou dados pessoais.
                 Responda só JSON: {"status":"REPORT","query":{"root":"ENROLMENT","measure":{"operation":"COUNT_ROWS","field":null},"groups":[{"field":"ENROLMENT_CREATED","grain":"YEAR"}],"filters":[],"limit":50}}
-                Ou {"status":"CLARIFY","query":null} se ambiguo, fora do catálogo, taxa, média, notas, identificação pessoal ou mais de uma análise.
-                COUNT_ROWS conta registros da raiz; COUNT_DISTINCT exige field. Matrículas incluem registros de métodos e diversos papéis, não alunos únicos.
+                Ou {"status":"CLARIFY","query":null} se ambiguo, fora do catálogo, taxa de evasão, média, notas, identificação pessoal ou mais de uma análise.
+                COUNT_ROWS conta registros da raiz; COUNT_DISTINCT exige field. COMPLETION_RATE (field null, root COMPLETION) é percentual de registros de acompanhamento com timecompleted>0; não é taxa sobre todas as matrículas. Agrupe por COURSE_NAME ou COMPLETION_ENROLLED YEAR; nunca agrupe/filtre COMPLETION_COMPLETED nessa operação. Se pedirem taxa sobre matrículas, CLARIFY. Matrículas incluem registros de métodos e diversos papéis, não alunos únicos.
                 Participantes distintos: COUNT_DISTINCT de ENROLMENT_USER. Não trate participantes como alunos sem papel definido.
                 Conclusões efetivas: root COMPLETION e filtro COMPLETION_COMPLETED GT "0" (RAW). Contas não são alunos. Cursos: root COURSE, exclua curso site com COURSE_ID GT "1". Data de matrícula = ENROLMENT_CREATED; status 0 ativo, 1 suspenso; não equivale a validade temporal.
                 Até 2 groups, 6 filters; grain YEAR para campo de tempo (segundos desde 1970), RAW para demais.

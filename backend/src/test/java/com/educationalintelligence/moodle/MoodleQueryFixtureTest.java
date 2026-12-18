@@ -38,6 +38,20 @@ class MoodleQueryFixtureTest {
     }
 
     @Test
+    void calculatesCompletionRateOnlyForTrackedCourseParticipantRecords() {
+        var rate = tool.execute(new MoodleQuery(Table.COMPLETION, new Measure(Operation.COMPLETION_RATE, null),
+                List.of(new Group(Field.COURSE_NAME, Grain.RAW)), null, 50));
+        assertEquals(List.of(new MoodleQueryResult.Row(List.of("Curso Alfa"), 1, 2L),
+                new MoodleQueryResult.Row(List.of("Curso Beta"), 2, 2L),
+                new MoodleQueryResult.Row(List.of("Curso Gama"), 0, 1L)), rate.rows());
+        assertThrows(IllegalArgumentException.class, () -> new MoodleQuery(Table.ENROLMENT,
+                new Measure(Operation.COMPLETION_RATE, null), null, null, 50));
+        assertThrows(IllegalArgumentException.class, () -> new MoodleQuery(Table.COMPLETION,
+                new Measure(Operation.COMPLETION_RATE, null), null,
+                List.of(new Filter(Field.COMPLETION_COMPLETED, Grain.RAW, Operator.GT, "0")), 50));
+    }
+
+    @Test
     void handlesUntrustedTextAsAValueAndNullDatesAsUnknown() {
         var result = tool.execute(new MoodleQuery(Table.COURSE, new Measure(Operation.COUNT_ROWS, null),
                 null, List.of(new Filter(Field.COURSE_NAME, Grain.RAW, Operator.EQ, "Curso Alfa' OR 1=1 --")), 50));

@@ -7,7 +7,7 @@ import static com.educationalintelligence.moodle.MoodleSchema.*;
 
 /** A structured aggregate request; never contains executable SQL or identifiers supplied as strings. */
 public record MoodleQuery(Table root, Measure measure, List<Group> groups, List<Filter> filters, Integer limit) {
-    public enum Operation { COUNT_ROWS, COUNT_DISTINCT }
+    public enum Operation { COUNT_ROWS, COUNT_DISTINCT, COMPLETION_RATE }
     public enum Grain { RAW, YEAR }
     public enum Operator { EQ, GT, GTE, LT, LTE, IS_NULL, IS_NOT_NULL }
 
@@ -51,6 +51,12 @@ public record MoodleQuery(Table root, Measure measure, List<Group> groups, List<
         groups = groups == null ? List.of() : List.copyOf(groups);
         filters = filters == null ? List.of() : List.copyOf(filters);
         limit = limit == null ? 50 : limit;
+        if (measure.operation() == Operation.COMPLETION_RATE &&
+                (root != Table.COMPLETION
+                    || groups.stream().anyMatch(g -> g.field() == Field.COMPLETION_COMPLETED)
+                    || filters.stream().anyMatch(f -> f.field() == Field.COMPLETION_COMPLETED))) {
+            throw new IllegalArgumentException("Completion record rate requires an unbiased cohort");
+        }
         if (groups.size() > 2 || groups.stream().distinct().count() != groups.size()
                 || filters.size() > 6 || limit < 1 || limit > 100) {
             throw new IllegalArgumentException("Query budget exceeded");

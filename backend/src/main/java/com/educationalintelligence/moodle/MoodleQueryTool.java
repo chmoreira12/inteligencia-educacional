@@ -32,7 +32,9 @@ public final class MoodleQueryTool implements AgentTool<MoodleQuery, MoodleQuery
                         if (rows.size() == query.limit()) { truncated = true; break; }
                         List<String> groups = new ArrayList<>();
                         for (int i = 0; i < query.groups().size(); i++) groups.add(result.getString("g" + i));
-                        rows.add(new MoodleQueryResult.Row(groups, result.getLong("metric_value")));
+                        Long denominator = query.measure().operation() == MoodleQuery.Operation.COMPLETION_RATE
+                                ? result.getLong("denominator") : null;
+                        rows.add(new MoodleQueryResult.Row(groups, result.getLong("metric_value"), denominator));
                     }
                 }
                 return new MoodleQueryResult(query, catalog.source(), rows, truncated);

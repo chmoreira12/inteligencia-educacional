@@ -53,9 +53,15 @@ final class MoodleQueryCompiler {
             selections.add(expression(group.field(), group.grain()) + " AS " + alias);
             aliases.add(alias);
         }
-        String aggregate = query.measure().operation() == Operation.COUNT_ROWS ? "COUNT(*)"
-                : "COUNT(DISTINCT " + query.measure().field().sql() + ")";
+        String aggregate = switch (query.measure().operation()) {
+            case COUNT_ROWS -> "COUNT(*)";
+            case COUNT_DISTINCT -> "COUNT(DISTINCT " + query.measure().field().sql() + ")";
+            case COMPLETION_RATE -> "COALESCE(SUM(CASE WHEN " + Field.COMPLETION_COMPLETED.sql() + " > 0 THEN 1 ELSE 0 END), 0)";
+        };
         selections.add(aggregate + " AS metric_value");
+        if (query.measure().operation() == Operation.COMPLETION_RATE) {
+            selections.add("COUNT(*) AS denominator");
+        }
         StringBuilder sql = new StringBuilder("SELECT /*+ MAX_EXECUTION_TIME(3000) */ ")
                 .append(String.join(", ", selections)).append(" FROM ").append(tableSql(query.root()));
         for (Relation relation : ordered) {
