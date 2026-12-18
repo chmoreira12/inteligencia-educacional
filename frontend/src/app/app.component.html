@@ -1,6 +1,6 @@
 <header class="top">
   <a class="brand" href="#/" aria-label="Inteligência Educacional — início"><span class="mark" aria-hidden="true">IE</span><span>Inteligência Educacional</span></a>
-  <span class="environment">Ambiente de demonstração</span>
+  <span class="environment">{{ mode() === 'PILOT' ? 'Homologação Moodle' : mode() === 'FIXTURE' ? 'Moodle sintético' : mode() === 'DEMO' ? 'Ambiente de demonstração' : 'Conectando…' }}</span>
 </header>
 @if (!reportsOpen()) {
   <main class="home">
@@ -15,9 +15,13 @@
         <div class="card-footer"><span>Acessar agente</span><span aria-hidden="true">→</span></div>
       </a>
     </div>
-    <p class="footnote">Protótipo com dados exclusivamente fictícios. Novos agentes poderão ser adicionados à central.</p>
+    <p class="footnote">{{mode() === 'PILOT' ? 'Ambiente restrito à base de homologação autorizada.' : 'Ambiente com dados sintéticos.'}}</p>
   </main>
 }
-@if (reportsVisited()) {
+@if (mode() === 'ERROR') { <p role="alert" style="text-align:center">Não foi possível identificar o ambiente. Recarregue a página ou faça login novamente.</p> }
+@if (reportsVisited() && mode() === 'DEMO') {
   <div [hidden]="!reportsOpen()"><app-reports-page /></div>
+}
+@if (reportsVisited() && (mode() === 'PILOT' || mode() === 'FIXTURE')) {
+  <div [hidden]="!reportsOpen()"><app-moodle-reports-page [modelAvailable]="modelAvailable()" [pilot]="mode() === 'PILOT'" /></div>
 }

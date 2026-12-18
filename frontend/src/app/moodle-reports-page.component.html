@@ -1,0 +1,37 @@
+<main class="page">
+  <header class="page-heading"><div><a class="back" href="#/">← Central de agentes</a><h1>Agente de Relatórios</h1><p>Converse com os dados do Moodle.</p></div><div class="actions"><button type="button" (click)="reset()" [disabled]="busy()">＋ Nova análise</button>@if(pilot()){<a href="/logout">Sair</a>}</div></header>
+  @if(error()){<div class="notice" role="alert">Fonte indisponível ou sessão expirada. Confira a configuração e faça login novamente, se necessário. <button type="button" (click)="load()">Reconectar</button></div>}
+  @if(!error()&&!catalog()){<p role="status">Verificando esquema autorizado do Moodle…</p>}
+  @if(catalog()&&!modelAvailable()){<div class="notice">Modelo local não configurado. Inicie o Ollama e o perfil local-ai.</div>}
+  <section class="conversation" aria-label="Histórico de análises">
+    @if(!turns().length){
+      <div class="welcome"><div class="symbol" aria-hidden="true">IE</div><h2>O que você deseja analisar?</h2><p>Solicite contagens, comparações, filtros e agrupamentos.</p>
+      <div class="suggestions">@for(s of suggestions;track s){<button type="button" [disabled]="!catalog()||!modelAvailable()||busy()" (click)="suggest(s)">{{s}} <span aria-hidden="true">↗</span></button>}</div>
+      <small>Resultados consultam as tabelas autorizadas. Matrículas não equivalem a alunos únicos.</small></div>
+    }
+    @for(t of turns();track $index){
+      <article class="turn" [class.user]="t.role==='user'"><span class="author">{{t.role==='user'?'Você':'Agente de Relatórios'}}</span><p>{{t.text}}</p>
+      @if(t.result;as r){
+        <section class="report-card"><div class="report-heading"><div><small>RELATÓRIO CALCULADO</small><h2>{{titleFor(r.query)}}</h2><p>{{r.query.groups.length?'Agrupamento: '+r.query.groups.map(groupLabel).join(' · '):'Total geral'}}</p></div><button type="button" (click)="download(r)">↓ CSV</button></div>
+        <div class="insight"><strong>Análise dos resultados</strong><p>{{analysis(r)}}</p></div>
+        @if(r.truncated){<div class="notice" role="alert">Resultado parcial: limite de {{r.query.limit}} grupos. Refine os filtros antes de interpretar os totais.</div>}
+        @if(r.query.measure.operation==='COUNT_DISTINCT'&&r.query.groups.length){<small>Um participante pode aparecer em mais de um grupo; os valores não devem ser somados como total de pessoas únicas.</small>}
+        @if(r.rows.length){<div class="chart-bars" role="img" aria-label="Gráfico comparativo de barras. Valores detalhados na tabela.">
+          @for(row of r.rows.slice(0,12);track $index){<div class="bar-row"><span [title]="rowLabel(r,row)">{{rowLabel(r,row)}}</span><div class="bar-track"><div class="bar" [style.width.%]="barWidth(r,row.value)"></div></div><strong>{{number(row.value)}}</strong></div>}
+        </div>
+        @if(r.rows.length>12){<small>Gráfico: primeiros 12 grupos; a tabela contém os {{r.rows.length}} grupos retornados.</small>}
+        <div class="table-scroll"><table><thead><tr>@for(g of r.query.groups;track $index){<th>{{groupLabel(g)}}</th>}<th>{{titleFor(r.query)}}</th></tr></thead><tbody>@for(row of r.rows;track $index){<tr>@for(v of row.groups;track $index;let i=$index){<td>{{displayValue(r.query.groups[i].field,v)}}</td>}<td>{{number(row.value)}}</td></tr>}</tbody></table></div>}
+        <div class="metadata"><strong>Fonte:</strong> {{r.source}}<br><strong>Filtros:</strong> {{r.query.filters.length?r.query.filters.map(filterLabel).join('; '):'Nenhum'}}<br><strong>Critério:</strong> {{r.query.measure.operation==='COUNT_ROWS'?'Contagem de registros':'Contagem de valores distintos'}}. Anos em UTC.</div>
+        <button type="button" class="refine" [disabled]="busy()" [attr.aria-pressed]="focus()===r.query" (click)="select(r)">{{focus()===r.query?'✓ Análise em foco':'Refinar esta análise'}}</button>
+        </section>
+      }</article>
+    }
+    @if(busy()){<p class="progress" role="status">Interpretando sua solicitação, validando o plano e consultando o Moodle…</p>}
+    <div #end></div>
+  </section>
+  <div class="composer"><form (ngSubmit)="send()"><label for="moodle-prompt">Sua solicitação</label>
+    @if(focus();as q){<small class="focus-label">Em foco: {{titleFor(q)}}</small>}
+    <textarea id="moodle-prompt" name="prompt" [(ngModel)]="prompt" maxlength="600" rows="3" placeholder="Solicite uma análise ou refine a anterior…"></textarea>
+    <div class="composer-actions"><small>{{catalog()?.source??'Fonte não conectada'}}</small><button type="submit" class="primary" [disabled]="busy()||!prompt.trim()||!catalog()||!modelAvailable()">Enviar ↑</button></div>
+  </form><p class="footnote">A conversa fica na memória desta página. Não compartilhe relatórios sem autorização.</p></div>
+</main>

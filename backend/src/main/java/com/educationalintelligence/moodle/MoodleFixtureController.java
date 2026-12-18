@@ -22,7 +22,7 @@ public final class MoodleFixtureController {
         this.tools = new ToolRegistry(List.of(new MoodleCatalogTool(source), new MoodleQueryTool(source)));
     }
 
-    public record ChatRequest(String prompt) {}
+    public record ChatRequest(String prompt, MoodleQuery previousQuery) {}
     public record ChatResponse(String status, String message, MoodleQueryResult result) {}
 
     private final ToolRegistry tools;
@@ -66,14 +66,14 @@ public final class MoodleFixtureController {
         try {
             var session = tools.openSession(Set.of("inspect-moodle", "query-moodle"), 2);
             var catalog = session.call("inspect-moodle", new MoodleCatalogTool.Request(), MoodleSchemaExplorer.Catalog.class);
-            var plan = new MoodleQueryPlanner(local).plan(request.prompt(), catalog);
+            var plan = new MoodleQueryPlanner(local).plan(request.prompt(), catalog, request.previousQuery());
             if (plan.status() == MoodleQueryPlanner.Status.CLARIFY) {
-                return new ChatResponse("NEEDS_CLARIFICATION", "Solicite uma contagem por vez, dentro do catálogo autorizado.", null);
+                return new ChatResponse("NEEDS_CLARIFICATION", "Não consegui definir uma consulta segura. Especifique a contagem, o período ou o curso. Posso consultar matrículas, participantes distintos, cursos, categorias, contas e conclusões.", null);
             }
             var result = session.call("query-moodle", plan.query(), MoodleQueryResult.class);
             return new ChatResponse("SUCCEEDED", "Resultado calculado a partir da fonte indicada.", result);
         } catch (IllegalArgumentException ex) {
-            return new ChatResponse("FAILED", "Plano de consulta inválido ou não autorizado.", null);
+            return new ChatResponse("FAILED", "Não consegui validar o plano. Reformule a pergunta; nenhum número foi inventado.", null);
         } catch (RuntimeException ex) {
             return new ChatResponse("FAILED", "Não foi possível consultar o modelo ou a base Moodle.", null);
         } finally {
